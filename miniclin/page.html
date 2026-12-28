@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clinical Data Platform</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --blue:#1e4ff7; --mid:#9fb6fc; --light:#dde6fe; --pale:#f1f5ff; --navy:#0d1833; --grey:#56617c; --line:#d5def3; --yellow:#ffd24d; --cream:#fff6dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--navy); font:15px/1.5 Inter,"Segoe UI Variable Text","Segoe UI",Arial,sans-serif; }
+  .wrap { max-width:1320px; margin:0 auto; padding:0 28px; }
+  header { border-bottom:2px solid var(--blue); }
+  header .wrap { display:flex; align-items:center; gap:14px; min-height:62px; flex-wrap:wrap; }
+  header b { font-size:17px; letter-spacing:-.01em; }
+  .tag { background:var(--yellow); font-size:13px; font-weight:600; padding:3px 11px; border-radius:20px; }
+  nav { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; }
+  nav a { color:var(--grey); text-decoration:none; padding:20px 12px 18px; border-bottom:3px solid transparent; margin-bottom:-2px; }
+  nav a:hover { color:var(--blue); }
+  nav a[aria-current] { color:var(--blue); font-weight:600; border-color:var(--yellow); }
+    main.wrap { padding-top:32px; padding-bottom:72px; }
+  section[hidden] { display:none; }
+  h1 { font-size:30px; line-height:1.2; letter-spacing:-.025em; margin:0 0 8px; max-width:26em; }
+  h2 { font-size:17px; margin:0; }
+  .lead { color:var(--grey); margin:0 0 26px; max-width:46em; font-size:16px; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  .main-btn { background:var(--blue); color:#fff; border:0; border-radius:6px; font-weight:600; padding:11px 20px; }
+  .main-btn:hover { background:#143fd6; }
+  .main-btn:disabled { background:var(--mid); cursor:wait; }
+  .link { background:none; border:0; color:var(--blue); padding:0; text-decoration:underline; text-underline-offset:3px; }
+  input, select { border:1px solid var(--line); border-radius:6px; padding:9px 11px; background:#fff; width:100%; }
+  :focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .n { text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* Workbench */
+  .bench { display:grid; grid-template-columns:320px minmax(0,1fr) 300px; border:1px solid var(--line); border-radius:10px; min-height:590px; overflow:hidden; }
+  .pane { padding:20px; }
+  .pane + .pane { border-left:1px solid var(--line); }
+  .terms { display:flex; flex-direction:column; background:var(--pale); }
+  .kinds { display:flex; margin:14px 0 10px; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#fff; }
+  .kinds button { flex:1; border:0; background:none; padding:8px 4px; color:var(--grey); }
+  .kinds button[aria-pressed=true] { background:var(--blue); color:#fff; font-weight:600; }
+  .list { list-style:none; margin:10px -8px 0; padding:0; overflow:auto; height:420px; }
+  .list button { width:100%; text-align:left; background:none; border:0; border-radius:5px; padding:7px 8px; line-height:1.35; }
+  .list button:hover { background:var(--light); }
+  .list small { color:var(--grey); display:block; font-size:12px; }
+  .group { border:1px solid var(--line); border-radius:8px; padding:15px 17px; min-height:90px; }
+  .group.on { border-color:var(--blue); background:var(--pale); }
+  .group header { all:unset; display:flex; justify-content:space-between; color:var(--grey); font-size:14px; margin-bottom:5px; }
+  .group strong { font-size:17px; }
+  .group p { margin:0; color:var(--grey); }
+  .and { color:var(--grey); font-size:13px; font-weight:600; padding:7px 17px; }
+  .limits { display:flex; align-items:center; gap:9px; margin-top:11px; }
+  .limits input { width:92px; }
+  .run { display:flex; gap:20px; align-items:center; margin-top:20px; }
+  #result { border-radius:8px; background:var(--blue); color:#fff; padding:20px; min-height:158px; display:flex; flex-direction:column; justify-content:flex-end; margin-top:14px; }
+  #result strong { font-size:54px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  #result span { margin-top:8px; }
+  #result.idle { background:var(--pale); color:var(--grey); }
+  #result.no { background:var(--yellow); color:var(--navy); }
+  #result.no strong { font-size:32px; }
+  #history { list-style:none; margin:8px 0 0; padding:0; max-height:270px; overflow:auto; }
+  #history button { width:100%; display:flex; justify-content:space-between; gap:12px; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:10px 0; font-size:14px; }
+  #history button:hover { color:var(--blue); }
+
+  /* Research question */
+  .cohort { display:grid; grid-template-columns:420px 1fr; gap:56px; align-items:start; margin-top:30px; }
+  .big { font-size:112px; line-height:.88; font-weight:700; letter-spacing:-.04em; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .steps { list-style:none; margin:26px 0 0; padding:0; border-top:1px solid var(--line); }
+  .steps li { display:grid; grid-template-columns:13px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .steps li[tabindex]:hover { background:var(--pale); }
+  .key { width:12px; height:12px; }
+  .soft { color:var(--grey); font-size:14px; }
+  .dots { display:grid; grid-template-columns:repeat(auto-fill,minmax(17px,1fr)); gap:6px; }
+  .dots i { aspect-ratio:1; border-radius:50%; transition:opacity .18s; }
+  .dots i.dim { opacity:.18; }
+
+  /* Tables and tests */
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-weight:600; background:var(--pale); font-size:14px; }
+  th, td { padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th.n, td.n { text-align:right; }
+  .ok { color:var(--blue); font-weight:600; }
+  .bad { background:var(--yellow); font-weight:600; padding:2px 8px; }
+  .bar { display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+  .own { background:var(--cream); border:1px solid var(--yellow); border-radius:10px; padding:22px; margin-top:36px; }
+  .own form { display:grid; grid-template-columns:1fr 1fr 1fr 1.3fr auto; gap:14px; align-items:end; margin:16px 0 14px; }
+  .own label { font-size:14px; font-weight:600; }
+  .own label input, .own label select { margin-top:5px; font-weight:400; }
+  .groups { display:grid; grid-template-columns:1fr 1fr; gap:36px 48px; margin-top:44px; }
+  .groups p { color:var(--grey); margin:0 0 10px; }
+  .groups small { display:block; color:var(--grey); }
+  footer { border-top:1px solid var(--line); padding:22px 0; color:var(--grey); font-size:14px; }
+  @media (max-width:1080px) { .bench { grid-template-columns:1fr; } .pane + .pane { border-left:0; border-top:1px solid var(--line); } .list { height:230px; } .cohort, .groups { grid-template-columns:1fr; } .own form { grid-template-columns:1fr 1fr; } nav { margin-left:0; } nav a { padding:8px 10px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <b>Mini Clinical Data Platform</b><span class="tag">Synthetic data</span>
+  <nav id="nav">
+    <a href="#question">Research question</a><a href="#cohort">Build a cohort</a><a href="#test">Test it</a><a href="#quality">Data quality</a><a href="/docs">API</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="question">
+    <h1>How many adults with type 2 diabetes had an HbA1c above 5.7% after starting metformin?</h1>
+    <div class="cohort">
+      <div>
+        <div class="big" id="answer">–</div>
+        <p class="soft" id="answer-note">Loading the answer</p>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div><div class="dots" id="dots" role="img"></div><p class="soft" id="caption"></p></div>
+    </div>
+  </section>
+
+  <section id="cohort" hidden>
+    <h1>Build a cohort</h1>
+    <p class="lead">Pick terms on the left. Patients must match every group you fill in. You only ever see a count.</p>
+    <div class="bench">
+      <div class="pane terms">
+        <h2>Find terms</h2>
+        <div class="kinds" id="kinds"></div>
+        <input id="search" type="search" placeholder="Search by name or code" aria-label="Search terms">
+        <ul class="list" id="list"></ul>
+      </div>
+      <div class="pane">
+        <h2 style="margin-bottom:14px">Patients who have</h2>
+        <div id="criteria"></div>
+        <div class="run"><button class="main-btn" id="run">Count patients</button><button class="link" id="clear">Clear all</button></div>
+        <label><input type="checkbox" id="guard" style="width:auto"> Guard against combined queries</label>
+      </div>
+      <div class="pane">
+        <h2>Result</h2>
+        <div id="result" class="idle" role="status"><span>Counts under 10 are refused, including zero.</span></div>
+        <h2 style="margin-top:28px">Previous queries</h2>
+        <ul id="history"><li class="soft">None yet. They are cleared when you close the page.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="test" hidden>
+    <h1>Try to break it</h1>
+    <p class="lead">Each data check sends one row through the real pipeline, using 13 made-up patients in a temporary folder. The privacy checks call the live query API.</p>
+    <div class="bar"><button class="main-btn" id="runall">Run all checks</button><span class="soft" id="score"></span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Check</th><th>Input</th><th>Expected</th><th>What happened</th><th>Result</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table></div>
+    <div class="own">
+      <h2>Try your own HbA1c row</h2>
+      <p class="soft" style="margin:4px 0 0">The test patient is an adult with type 2 diabetes who started metformin on 2015-01-01.</p>
+      <form id="own">
+        <label>Value<input name="value" value="7.2" maxlength="20"></label>
+        <label>Unit<input name="unit" value="%" maxlength="20"></label>
+        <label>Date<input name="date" value="2015-03-10" maxlength="30"></label>
+        <label>Patient<select name="known"><option value="true">In the patients file</option><option value="false">Unknown patient</option></select></label>
+        <button class="main-btn">Send row</button>
+      </form>
+      <div id="own-result" role="status"></div>
+    </div>
+  </section>
+
+  <section id="quality" hidden>
+    <h1>What happened to every row</h1>
+    <p class="lead">Rows read always equal rows kept plus rows removed. If they don't, the pipeline stops.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>File</th><th class="n">Read</th><th class="n">Kept</th><th class="n">Removed</th></tr></thead><tbody id="totals"></tbody>
+    </table></div>
+    <div class="groups" id="groups"></div>
+  </section>
+</main>
+<footer><div class="wrap">Coherent Data Set, MITRE, CC BY 4.0. Patient IDs are made up and dates are shifted.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const fmt = n => n == null ? "under 10" : n.toLocaleString("en-US");
+const tidy = s => s.replace(/ \((disorder|finding|situation)\)$/, "");
+async function call(url) {
+  const r = await fetch(url);
+  return { status: r.status, body: await r.json() };
+}
+async function get(url) {
+  const r = await call(url);
+  if (r.status !== 200) {
+    throw new Error(typeof r.body.detail === "string" ? r.body.detail : "Check the values you entered.");
+  }
+  return r.body;
+}
+const RULES = {
+  duplicate_row: "Exact repeat of another row",
+  unknown_patient: "Patient not in the patients file",
+  missing_patient_id: "No patient ID",
+  impossible_date: "Impossible date",
+  missing_date: "No date",
+  unknown_unit: "Unit we cannot convert",
+  non_numeric_value: "Result is not a number",
+  implausible_value: "Value outside the possible range",
+  blank_value: "Blank result",
+  malformed_row: "Broken CSV row",
+  excel_damaged_code: "Code damaged by Excel"
+};
+
+/* Tabs */
+function openTab() {
+  const wanted = location.hash.slice(1);
+  const id = ["question", "cohort", "test", "quality"].includes(wanted) ? wanted : "question";
+  document.querySelectorAll("main section").forEach(s => { s.hidden = s.id !== id; });
+  document.querySelectorAll("#nav a").forEach(a => {
+    if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", openTab);
+openTab();
+
+/* Research question */
+function drawQuestion(d) {
+  const refused = d.answer.count == null;
+  $("answer").textContent = refused ? "<10" : fmt(d.answer.count);
+  $("answer-note").textContent = refused ? "The exact count is refused" : "patients meet every condition";
+  const shown = d.steps.filter(s => s.count != null);
+  const tone = s => {
+    const i = shown.indexOf(s);
+    if (i === shown.length - 1) return "var(--blue)";
+    return i === 0 ? "var(--light)" : "var(--mid)";
+  };
+  const total = shown.length ? shown[0].count : 0;
+  const per = Math.max(1, Math.ceil(total / 600));
+  const focus = limit => {
+    [...$("dots").children].forEach((dot, i) => {
+      dot.classList.toggle("dim", limit != null && i * per >= limit);
+    });
+  };
+  d.steps.forEach(s => {
+    const li = el("li");
+    const key = el("span", null, "key");
+    li.append(key, el("span", s.label));
+    if (s.count == null) {
+      li.append(el("span", "hidden, small gap", "soft"));
+    } else {
+      key.style.background = tone(s);
+      li.append(el("b", fmt(s.count)));
+      li.tabIndex = 0;
+      li.onmouseenter = () => focus(s.count);
+      li.onfocus = () => focus(s.count);
+      li.onmouseleave = () => focus(null);
+      li.onblur = () => focus(null);
+    }
+    $("steps").append(li);
+  });
+  const smallestFirst = [...shown].reverse();
+  for (let i = 0; i < total; i += per) {
+    const dot = el("i");
+    dot.style.background = tone(smallestFirst.find(s => i < s.count));
+    $("dots").append(dot);
+  }
+  $("dots").setAttribute("aria-label", shown.map(s => s.label + ": " + s.count).join(", "));
+  const each = per === 1 ? "Each dot is one patient" : "Each dot is about " + per + " patients";
+  $("caption").textContent = total
+    ? each + " with type 2 diabetes. Point at a step to see its group."
+    : "This group is too small to draw.";
+}
+get("/api/research-question").then(drawQuestion).catch(error => {
+  $("answer-note").textContent = "The answer could not be loaded: " + error.message;
+});
+
+/* Cohort workbench */
+const KINDS = {
+  diagnosis: { tab: "Diagnoses", title: "Diagnosis", hint: "Any diagnosis" },
+  drug: { tab: "Drugs", title: "Prescribed drug", hint: "Any drug" },
+  lab: { tab: "Lab tests", title: "Lab result", hint: "Any lab test" }
+};
+const EMPTY = { diagnosis: null, drug: null, lab: null, above: "", below: "" };
+let terms = { diagnosis: [], drug: [], lab: [] };
+let kind = "diagnosis";
+let chosen = { ...EMPTY };
+let pastQueries = [];
+
+function choose(k, term) {
+  chosen[k] = term;
+  if (k === "lab") {
+    chosen.above = "";
+    chosen.below = "";
+  }
+  drawGroups();
+}
+function drawTerms() {
+  const tabs = Object.entries(KINDS).map(([k, v]) => {
+    const b = el("button", v.tab);
+    b.setAttribute("aria-pressed", String(k === kind));
+    b.onclick = () => {
+      kind = k;
+      $("search").value = "";
+      drawTerms();
+    };
+    return b;
+  });
+  $("kinds").replaceChildren(...tabs);
+  const q = $("search").value.toLowerCase();
+  const found = terms[kind].filter(t => (t.name + " " + t.id).toLowerCase().includes(q));
+  const items = found.map(t => {
+    const li = el("li");
+    const b = el("button", t.name);
+    if (kind !== "drug") b.append(el("small", t.id + (t.unit ? ", " + t.unit : "")));
+    b.onclick = () => choose(kind, t);
+    li.append(b);
+    return li;
+  });
+  if (!items.length) items.push(el("li", "No matching term. Rare terms are not listed.", "soft"));
+  $("list").replaceChildren(...items);
+}
+function drawGroups() {
+  const parts = [];
+  Object.entries(KINDS).forEach(([k, v], i) => {
+    if (i > 0) parts.push(el("div", "and", "and"));
+    const term = chosen[k];
+    const box = el("div", null, term ? "group on" : "group");
+    const head = el("header");
+    head.append(el("span", v.title));
+    if (term) {
+      const remove = el("button", "Remove", "link");
+      remove.onclick = () => choose(k, null);
+      head.append(remove);
+    }
+    box.append(head, term ? el("strong", term.name) : el("p", v.hint));
+    if (k === "lab" && term) {
+      const row = el("div", null, "limits");
+      ["above", "below"].forEach(side => {
+        const input = el("input");
+        input.type = "number";
+        input.step = "any";
+        input.value = chosen[side];
+        input.setAttribute("aria-label", side);
+        input.oninput = () => { chosen[side] = input.value; };
+        row.append(el("span", side), input);
+      });
+      row.append(el("span", term.unit || ""));
+      box.append(row);
+    }
+    parts.push(box);
+  });
+  $("criteria").replaceChildren(...parts);
+}
+function showResult(cls, big, text) {
+  $("result").className = cls;
+  $("result").replaceChildren(el("strong", big), el("span", text));
+}
+function drawPast() {
+  const items = pastQueries.map(h => {
+    const li = el("li");
+    const b = el("button");
+    b.append(el("span", h.text), el("b", h.label));
+    b.onclick = () => {
+      chosen = { ...h.saved };
+      drawGroups();
+      runQuery();
+    };
+    li.append(b);
+    return li;
+  });
+  $("history").replaceChildren(...items);
+}
+async function runQuery() {
+  const p = new URLSearchParams();
+  const words = [];
+  Object.keys(KINDS).forEach(k => {
+    if (chosen[k]) {
+      p.set(k, chosen[k].id);
+      words.push(chosen[k].name);
+    }
+  });
+  ["above", "below"].forEach(side => {
+    if (chosen.lab && chosen[side] !== "") {
+      p.set(side, chosen[side]);
+      words.push(side + " " + chosen[side]);
+    }
+  });
+  if ($("guard") && $("guard").checked) p.set("guard", "true");
+  try {
+    const d = await get("/api/count?" + p);
+    const label = d.status === "ok" ? fmt(d.count) : "Refused";
+    if (d.status === "ok") showResult("", label, words.length ? "patients match" : "patients in the dataset");
+    else showResult("no", label, d.message);
+    pastQueries.unshift({ text: words.join(", ") || "All patients", label: label, saved: { ...chosen } });
+    pastQueries = pastQueries.slice(0, 12);
+    drawPast();
+  } catch (error) {
+    showResult("no", "Not counted", error.message);
+  }
+}
+$("search").oninput = drawTerms;
+$("run").onclick = runQuery;
+$("clear").onclick = () => {
+  chosen = { ...EMPTY };
+  drawGroups();
+};
+drawTerms();
+drawGroups();
+get("/api/options").then(d => {
+  terms = {
+    diagnosis: d.diagnoses.map(x => ({ id: x.code, name: tidy(x.name) })),
+    drug: d.drugs.map(x => ({ id: x, name: x })),
+    lab: d.labs.map(x => ({ id: x.code, name: x.name, unit: x.unit }))
+  };
+  drawTerms();
+}).catch(error => console.error(error));
+
+/* Live checks */
+function labCheck(name, value, unit, date, expect, ok, known = true) {
+  const input = [value || "blank", unit, date].join(", ") + (known ? "" : ", unknown patient");
+  const url = "/api/try-lab?" + new URLSearchParams({ value: value, unit: unit, date: date, known: known });
+  return { name: name, input: input, expect: expect, ok: ok, url: url };
+}
+const gone = rule => r => r.body.removed === rule;
+const keptOnly = r => !r.body.removed && r.body.counted === false;
+const refusedReply = r => r.body.status === "refused";
+const CHECKS = [
+  labCheck("Convertible unit", "39", "mmol/mol", "2015-03-10", "Converted to 5.72% and counted",
+    r => r.body.counted === true && Math.abs(r.body.stored - 5.72) < 0.01),
+  labCheck("Wrong unit", "6.9", "mg/dL", "2015-03-10", "Removed", gone("unknown_unit")),
+  labCheck("Mislabelled unit", "48", "%", "2015-03-10", "Removed", gone("implausible_value")),
+  labCheck("Impossible date", "6.9", "%", "2021-02-30", "Removed", gone("impossible_date")),
+  labCheck("Unknown patient", "6.9", "%", "2015-03-10", "Removed", gone("unknown_patient"), false),
+  labCheck("Blank result", "", "%", "2015-03-10", "Removed", gone("blank_value")),
+  labCheck("Same day as metformin", "6.9", "%", "2015-01-01", "Kept, not counted", keptOnly),
+  labCheck("Exactly 5.7", "5.7", "%", "2015-03-10", "Kept, not counted", keptOnly),
+  { name: "Query matching too few patients", input: "HbA1c above 20%",
+    url: "/api/count?lab=4548-4&above=20", expect: "Refused", ok: refusedReply },
+  { name: "Query matching nobody", input: "A diagnosis that doesn't exist",
+    url: "/api/count?diagnosis=none", expect: "Same refusal, zero not revealed", ok: refusedReply },
+  { name: "Query by patient ID", input: "patient_key = P_1",
+    url: "/api/count?patient_key=P_1", expect: "Blocked", ok: r => r.status === 400 }
+];
+function explain(r) {
+  const b = r.body;
+  if (b.detail) return typeof b.detail === "string" ? b.detail : "Input rejected";
+  if (b.message) return b.message;
+  if ("count" in b) return fmt(b.count) + " patients match";
+  if (b.removed) return "Removed and logged: " + (RULES[b.removed] || b.removed).toLowerCase();
+  const counted = b.counted ? "counted in the answer" : "not counted in the answer";
+  return "Stored as " + b.stored.toFixed(2) + "%, " + counted;
+}
+const checkRows = CHECKS.map(c => {
+  const tr = el("tr");
+  tr.append(el("td", c.name), el("td", c.input), el("td", c.expect), el("td", "Not run yet", "soft"), el("td"));
+  $("checks").append(tr);
+  return tr;
+});
+async function runChecks() {
+  $("runall").disabled = true;
+  let passed = 0;
+  for (let i = 0; i < CHECKS.length; i += 1) {
+    $("score").textContent = "Running " + (i + 1) + " of " + CHECKS.length;
+    let text = "The server did not answer";
+    let ok = false;
+    try {
+      const r = await call(CHECKS[i].url);
+      text = explain(r);
+      ok = r.status !== 404 && r.status < 500 && Boolean(CHECKS[i].ok(r));
+    } catch (error) {
+      ok = false;
+    }
+    if (ok) passed += 1;
+    const cells = checkRows[i].children;
+    cells[3].className = "";
+    cells[3].textContent = text;
+    cells[4].replaceChildren(el("span", ok ? "Pass" : "Fail", ok ? "ok" : "bad"));
+  }
+  $("score").textContent = passed + " of " + CHECKS.length + " passed";
+  $("runall").disabled = false;
+}
+$("runall").onclick = runChecks;
+$("own").onsubmit = async event => {
+  event.preventDefault();
+  const query = new URLSearchParams(new FormData(event.target));
+  $("own-result").textContent = "Running the pipeline";
+  try {
+    $("own-result").textContent = explain(await call("/api/try-lab?" + query));
+  } catch (error) {
+    $("own-result").textContent = "The server did not answer. Restart it and try again.";
+  }
+};
+
+/* Data quality */
+const GROUPS = [
+  ["removed", "Removed", "Left out and logged with a reason"],
+  ["changed", "Changed", "Put into one standard form"],
+  ["flagged", "Flagged", "Unusual but possible, so kept"],
+  ["kept as is", "Left blank", "Blank for a good reason, so kept"]
+];
+function drawReport(all) {
+  [...new Set(all.map(r => r.file))].forEach(file => {
+    const pick = k => (all.find(r => r.file === file && r.kind === k) || {}).rows;
+    const read = pick("read");
+    const kept = pick("kept");
+    const removed = read == null || kept == null ? "–" : fmt(read - kept);
+    const tr = el("tr");
+    tr.append(el("td", file), el("td", fmt(read), "n"), el("td", fmt(kept), "n"), el("td", removed, "n"));
+    $("totals").append(tr);
+  });
+  GROUPS.forEach(([k, title, note]) => {
+    const found = all.filter(r => r.kind === k && r.rows !== 0);
+    if (!found.length) return;
+    const box = el("div");
+    const table = el("table");
+    const body = el("tbody");
+    found.forEach(r => {
+      const rule = (RULES[r.rule] || r.rule).replace(/, kept$/, "");
+      const name = el("td", rule.charAt(0).toUpperCase() + rule.slice(1));
+      name.append(el("small", r.file));
+      const tr = el("tr");
+      tr.append(name, el("td", fmt(r.rows), "n"));
+      body.append(tr);
+    });
+    table.append(body);
+    box.append(el("h2", title), el("p", note), table);
+    $("groups").append(box);
+  });
+}
+get("/api/report").then(drawReport).catch(error => console.error(error));
+</script>
+</body>
+</html>
