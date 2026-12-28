@@ -1,0 +1,23 @@
+# Patient data and results
+coherent-clinical-data-csv*
+sample-data/
+out/
+out-*/
+*.csv
+*.duckdb
+*.zip
+*.pdf
+
+# Secret key
+.secret_key
+
+# Local files, not part of the project
+*.bat
+pdf.html
+ONE_PAGER.html
+_to_delete/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
